@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Két Mật Khẩu</title>
+<style>
+:root{
+  --bg:#f4f5fa;--panel:#fff;--panel2:#f8f9fc;--border:#e6e8f0;--text:#141827;--muted:#6b7285;
+  --accent:#4f46e5;--accent2:#6366f1;--accent-soft:#eef0ff;--accent-text:#fff;--hover:#f1f3f9;
+  --danger:#dc2626;--danger-soft:#fef2f2;--warn:#d97706;--warn-soft:#fffbeb;--ok:#059669;--ok-soft:#ecfdf5;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);--radius:14px;
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --bg:#0a0d16;--panel:#121624;--panel2:#0e121d;--border:#222839;--text:#e7e9f2;--muted:#9097ab;
+  --accent:#818cf8;--accent2:#6366f1;--accent-soft:rgba(129,140,248,.13);--accent-text:#0a0d16;--hover:#1a2032;
+  --danger:#f87171;--danger-soft:rgba(248,113,113,.1);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.1);--ok:#34d399;--ok-soft:rgba(52,211,153,.1);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{flex:none;vertical-align:middle}
+.mono{font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;letter-spacing:.02em}
+[hidden]{display:none!important}
+
+/* ---------- buttons & inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);background:var(--panel);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500;transition:background .15s,border-color .15s,transform .05s;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.icon-btn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.icon-btn.on{color:#f59e0b}
+input[type=text],input[type=password],input[type=search],input[type=url],select,textarea{width:100%;border:1px solid var(--border);background:var(--panel);border-radius:10px;padding:10px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{resize:vertical;min-height:72px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>label{font-weight:500;font-size:13px;color:var(--muted)}
+.input-group{display:flex;gap:6px;align-items:center}
+.input-group input{flex:1;min-width:0}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+
+/* strength meter */
+.meter{height:6px;border-radius:99px;background:var(--hover);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .25s,background .25s}
+.meter-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* ---------- lock screen ---------- */
+.lock{min-height:100%;display:grid;place-items:center;padding:24px;background:
+  radial-gradient(1200px 600px at 10% -10%,rgba(99,102,241,.18),transparent 60%),
+  radial-gradient(900px 500px at 110% 110%,rgba(236,72,153,.12),transparent 60%),var(--bg)}
+.lock-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:32px}
+.lock-logo{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;margin:0 auto 16px;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;box-shadow:0 8px 24px rgba(99,102,241,.35)}
+.lock h1{font-size:22px;text-align:center;margin:0 0 4px}
+.lock p.sub{text-align:center;color:var(--muted);margin:0 0 22px}
+.lock .note{font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px dashed var(--border);border-radius:10px;padding:10px 12px;margin:14px 0 0}
+.lock .err{color:var(--danger);font-size:13px;min-height:20px;margin:-4px 0 8px}
+.linkish{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-size:13px}
+.linkish:hover{text-decoration:underline}
+.center{text-align:center}
+
+/* ---------- app layout ---------- */
+.app{display:grid;grid-template-columns:248px 340px 1fr;height:100vh}
+.sidebar{background:var(--panel2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:14px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;padding:2px 6px}
+.brand .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 6px;font-weight:600}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:9px;cursor:pointer;color:var(--text)}
+.nav button:hover{background:var(--hover)}
+.nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav .dot{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}
+.nav .count{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+.nav .count.bad{color:var(--danger);font-weight:600}
+.side-foot{margin-top:auto;display:flex;gap:4px;justify-content:space-between;border-top:1px solid var(--border);padding-top:12px}
+
+.listpane{border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.list-head{padding:18px 16px 10px;display:flex;align-items:center;gap:8px}
+.list-head h2{font-size:17px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-head .pill{font-size:12px;color:var(--muted);background:var(--hover);border-radius:99px;padding:2px 9px}
+.search{position:relative;margin:0 16px 8px}
+.search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{padding-left:36px;background:var(--panel2)}
+.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 5px;background:var(--panel)}
+.list-tools{display:flex;align-items:center;justify-content:space-between;padding:0 16px 8px;font-size:12px;color:var(--muted)}
+.list-tools select{width:auto;padding:4px 8px;font-size:12px;border-radius:8px;background:var(--panel2)}
+.list{list-style:none;margin:0;padding:4px 8px 16px;overflow:auto;flex:1}
+.item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.item:hover{background:var(--hover)}
+.item.sel{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.avatar{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;flex:none;text-transform:uppercase}
+.avatar.lg{width:60px;height:60px;border-radius:16px;font-size:24px}
+.item .meta{min-width:0;flex:1}
+.item .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.item .u{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .flags{display:flex;gap:4px}
+.flag{width:8px;height:8px;border-radius:50%}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty .ic{opacity:.5;margin-bottom:8px}
+
+.detail{overflow:auto;min-width:0}
+.detail-inner{max-width:720px;margin:0 auto;padding:28px 32px 48px}
+.d-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.d-head h1{font-size:22px;margin:0;word-break:break-word}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--hover);color:var(--muted);font-weight:500}
+.d-actions{margin-left:auto;display:flex;gap:4px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.fields .frow{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.fields .frow:last-child{border-bottom:0}
+.frow .lbl{font-size:12px;color:var(--muted);margin-bottom:2px}
+.frow .val{word-break:break-all;font-size:15px}
+.frow .grow{flex:1;min-width:0}
+.frow .val.pw{font-size:16px}
+.pw .d{color:#2563eb}.pw .s{color:#db2777}
+[data-theme=dark] .pw .d{color:#60a5fa}[data-theme=dark] .pw .s{color:#f472b6}
+.notes{white-space:pre-wrap;word-break:break-word}
+.alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 14px;font-size:13.5px}
+.alert.bad{background:var(--danger-soft);color:var(--danger)}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert b{display:block}
+.alert span{color:var(--text);opacity:.8}
+.timeline{display:flex;gap:24px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:16px;padding:0 4px}
+.back-btn{display:none}
+
+/* overview */
+.ov-top{display:flex;align-items:center;gap:28px;padding:24px;margin-bottom:16px}
+.ring{--p:0;--c:var(--ok);width:120px;height:120px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--c) calc(var(--p)*1%),var(--hover) 0)}
+.ring>div{width:96px;height:96px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center}
+.ring b{font-size:28px;line-height:1}
+.ring small{display:block;font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{padding:16px;cursor:pointer;text-align:left;border:1px solid var(--border);transition:transform .15s,border-color .15s}
+.stat:hover{transform:translateY(-2px);border-color:var(--accent)}
+.stat .n{font-size:26px;font-weight:700;line-height:1.1}
+.stat .l{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px;margin-top:4px}
+.tips{padding:18px 20px}
+.tips h3{margin:0 0 10px;font-size:15px}
+.tips ul{margin:0;padding-left:18px;color:var(--muted)}
+.tips li{margin:4px 0}
+
+/* ---------- dialogs ---------- */
+dialog.dlg{border:1px solid var(--border);border-radius:18px;padding:0;background:var(--panel);color:var(--text);box-shadow:0 24px 64px rgba(0,0,0,.25);width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog.dlg::backdrop{background:rgba(10,13,22,.45);backdrop-filter:blur(3px)}
+dialog.dlg[open]{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.dlg form{display:flex;flex-direction:column;max-height:calc(100vh - 34px)}
+.dlg header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px}
+.dlg header h3{margin:0;font-size:17px}
+.dlg .dlg-body{padding:8px 20px 6px;overflow:auto}
+.dlg footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 18px}
+.dlg p{margin:0 0 12px;color:var(--muted)}
+.gen-out{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px 10px 14px 16px;margin-bottom:10px}
+.gen-out .pw{flex:1;font-size:18px;word-break:break-all;min-height:27px}
+.range-row{display:flex;align-items:center;gap:12px;margin:16px 0 10px}
+.range-row input{flex:1;accent-color:var(--accent)}
+.range-row b{min-width:28px;text-align:right}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:12px 0 6px}
+.seg{display:inline-flex;background:var(--hover);border-radius:10px;padding:3px;margin-bottom:14px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:500}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.sect{border-top:1px solid var(--border);padding:16px 0 6px}
+.sect:first-child{border-top:0;padding-top:4px}
+.sect h4{margin:0 0 4px;font-size:14px}
+.sect p.hint{font-size:12.5px;margin:0 0 10px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- toasts ---------- */
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;align-items:center;pointer-events:none}
+.toast{background:#111827;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;font-size:13.5px;animation:pop .2s ease-out}
+[data-theme=dark] .toast{background:#e7e9f2;color:#0a0d16}
+.toast .ic{color:#34d399}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- sync ---------- */
+.sync-box{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--panel);cursor:pointer;text-align:left;width:100%}
+.sync-box:hover{background:var(--hover)}
+.sync-box .sd{width:8px;height:8px;border-radius:50%;flex:none;background:var(--muted)}
+.sync-box .sd.ok{background:var(--ok)}.sync-box .sd.err{background:var(--danger)}.sync-box .sd.busy{background:var(--accent);animation:pulse 1s infinite}
+.sync-box .st{font-size:12.5px;line-height:1.3;min-width:0}
+.sync-box .st b{display:block;font-size:13px}
+.sync-box .st span{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes pulse{50%{opacity:.3}}
+.kv{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:12.5px}
+.kv span{color:var(--muted);flex:none}
+.kv code{flex:1;word-break:break-all;font-family:ui-monospace,Consolas,monospace}
+.sync-status{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);margin-bottom:12px}
+.hint{color:var(--muted)}
+
+/* ---------- safe areas (Android / iOS) ---------- */
+:root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+.sidebar{padding-top:calc(18px + var(--sat));padding-bottom:calc(18px + var(--sab))}
+.list-head{padding-top:calc(18px + var(--sat))}
+.list{padding-bottom:calc(16px + var(--sab))}
+.detail-inner{padding-top:calc(28px + var(--sat));padding-bottom:calc(48px + var(--sab))}
+.lock{padding-top:calc(24px + var(--sat));padding-bottom:calc(24px + var(--sab))}
+#toasts{bottom:calc(20px + var(--sab))}
+@media (hover:none){.search kbd{display:none}}
+
+/* ---------- responsive ---------- */
+.menu-btn{display:none}
+.fab{display:none}
+@media (max-width:1100px){.app{grid-template-columns:220px 300px 1fr}.detail-inner{padding:24px}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:270px;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+  .menu-btn{display:inline-grid}
+  .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(20px + var(--sab));width:58px;height:58px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-text);box-shadow:0 10px 24px rgba(79,70,229,.4);z-index:10;cursor:pointer}
+  .list{padding-bottom:calc(90px + var(--sab))}
+  .detail{position:fixed;inset:0;background:var(--bg);z-index:15;transform:translateX(100%);transition:transform .2s}
+  body.show-detail .detail{transform:none}
+  .back-btn{display:inline-grid}
+  .detail-inner{padding:calc(12px + var(--sat)) 16px calc(32px + var(--sab))}
+  .ov-top{flex-direction:column;text-align:center}
+  .row2,.opts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOCK SCREEN ================= -->
+<div id="lock" class="lock">
+  <div class="lock-card">
+    <div class="lock-logo" id="lock-logo"></div>
+    <h1 id="lock-title">Két Mật Khẩu</h1>
+    <p class="sub" id="lock-sub"></p>
+    <form id="lock-form" autocomplete="off">
+      <div class="field">
+        <div class="input-group">
+          <input type="password" id="mp1" placeholder="Mật khẩu chính" autocomplete="current-password" required>
+          <button type="button" class="icon-btn" id="mp-eye" title="Hiện/ẩn"></button>
+        </div>
+      </div>
+      <div id="setup-extra" hidden>
+        <div class="field">
+          <input type="password" id="mp2" placeholder="Nhập lại mật khẩu chính" autocomplete="new-password">
+        </div>
+        <div class="meter" style="margin-top:-4px"><i id="mp-meter"></i></div>
+        <div class="meter-label" style="margin:6px 0 14px"><span id="mp-label">Độ mạnh</span><span>Tối thiểu 8 ký tự</span></div>
+      </div>
+      <div class="err" id="lock-err"></div>
+      <button class="btn primary block" id="lock-btn" type="submit"></button>
+      <button class="btn block" id="bio-btn" type="button" hidden style="margin-top:10px"></button>
+    </form>
+    <div class="note" id="lock-note"></div>
+    <p class="center" style="margin:14px 0 0" id="forgot-wrap" hidden><button class="linkish" id="forgot-btn" type="button">Quên mật khẩu chính?</button></p>
+    <div id="restore-wrap" hidden style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+      <button class="btn block" id="restore-google" type="button"></button>
+      <p class="center hint" style="font-size:12.5px;margin:8px 0 0">Đã dùng Két Mật Khẩu trên máy khác? Tải két về từ Google Drive.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="logo" id="brand-logo"></div>Két Mật Khẩu</div>
+    <button class="btn primary block" id="btn-new"></button>
+    <nav class="nav" id="nav"></nav>
+    <button class="sync-box" id="sync-box" style="margin-top:auto" title="Đồng bộ Google Drive"><span class="sd" id="sync-dot"></span><span class="st"><b id="sync-t">Google Drive</b><span id="sync-s">Chưa kết nối</span></span></button>
+    <div class="side-foot" style="margin-top:0">
+      <button class="icon-btn" id="btn-gen" title="Tạo mật khẩu"></button>
+      <button class="icon-btn" id="btn-theme" title="Đổi giao diện sáng/tối"></button>
+      <button class="icon-btn" id="btn-settings" title="Cài đặt & sao lưu"></button>
+      <button class="icon-btn" id="btn-lock" title="Khoá ngay"></button>
+    </div>
+  </aside>
+
+  <section class="listpane">
+    <div class="list-head">
+      <button class="icon-btn menu-btn" id="btn-menu" title="Menu"></button>
+      <h2 id="list-title">Tất cả</h2><span class="pill" id="list-count">0</span>
+    </div>
+    <div class="search"><span id="search-ic"></span><input type="search" id="q" placeholder="Tìm tên, email, website…"><kbd>Ctrl K</kbd></div>
+    <div class="list-tools">
+      <span id="list-hint"></span>
+      <select id="sort" title="Sắp xếp">
+        <option value="name">Tên A → Z</option>
+        <option value="updated">Mới cập nhật</option>
+        <option value="created">Mới thêm</option>
+      </select>
+    </div>
+    <ul class="list" id="list"></ul>
+    <button class="fab" id="fab-new" title="Thêm mục mới" aria-label="Thêm mục mới"></button>
+  </section>
+
+  <main class="detail" id="detail"></main>
+</div>
+
+<!-- ================= ENTRY DIALOG ================= -->
+<dialog id="dlg-entry" class="dlg">
+  <form id="form-entry" autocomplete="off">
+    <header><h3 id="entry-title">Thêm mục mới</h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body">
+      <div class="field"><label for="ef-title">Tên mục *</label><input type="text" id="ef-title" required maxlength="120" placeholder="VD: Gmail cá nhân, Vietcombank…"></div>
+      <div class="row2">
+        <div class="field"><label for="ef-cat">Danh mục</label><select id="ef-cat"></select></div>
+        <div class="field"><label class="check" style="padding:10px 0"><input type="checkbox" id="ef-fav"> Yêu thích ⭐</label></div>
+      </div>
+      <div class="field"><label for="ef-user">Tên đăng nhập / Email / Số TK</label><input type="text" id="ef-user" autocomplete="off" spellcheck="false"></div>
+      <div class="field">
+        <label for="ef-pw">Mật khẩu</label>
+        <div class="input-group">
+          <input type="password" id="ef-pw" class="mono" autocomplete="new-password" spellcheck="false">
+          <button type="button" class="icon-btn" id="ef-eye" title="Hiện/ẩn"></button>
+          <button type="button" class="btn sm" id="ef-gen" title="Tạo mật khẩu mạnh"></button>
+        </div>
+        <div class="meter"><i id="ef-meter"></i></div>
+        <div class="meter-label"><span id="ef-label">&nbsp;</span><span id="ef-warn"></span></div>
+      </div>
+      <div class="field"><label for="ef-url">Website</label><input type="text" id="ef-url" placeholder="https://…" spellcheck="false"></div>
+      <div class="field"><label for="ef-notes">Ghi chú</label><textarea id="ef-notes" rows="3" placeholder="Câu hỏi bảo mật, mã PIN, mã khôi phục…"></textarea></div>
+    </div>
+    <footer><button type="button" class="btn ghost" data-close>Huỷ</button><button class="btn primary" type="submit">Lưu</button></footer>
+  </form>
+</dialog>
+
+<!-- ================= GENERATOR DIALOG ================= -->
+<dialog id="dlg-gen" class="dlg">
+  <form id="form-gen" onsubmit="return false">
+    <header><h3>Tạo mật khẩu ngẫu nhiên</h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body">
+      <div class="seg" id="gen-mode"><button type="button" data-m="chars" class="on">Ký tự</button><button type="button" data-m="words">Cụm từ dễ nhớ</button></div>
+      <div class="gen-out"><div class="pw mono" id="gen-out"></div>
+        <button type="button" class="icon-btn" id="gen-refresh" title="Tạo lại"></button>
+        <button type="button" class="icon-btn" id="gen-copy" title="Sao chép"></button>
+      </div>
+      <div class="meter"><i id="gen-meter"></i></div>
+      <div class="meter-label"><span id="gen-label"></span><span id="gen-bits"></span></div>
+      <div class="range-row"><span id="gen-len-lbl">Độ dài</span><input type="range" id="gen-len" min="8" max="64" value="20"><b id="gen-len-v">20</b></div>
+      <div class="opts" id="gen-opts-chars">
+        <label class="check"><input type="checkbox" id="go-upper" checked> Chữ hoa (A‑Z)</label>
+        <label class="check"><input type="checkbox" id="go-lower" checked> Chữ thường (a‑z)</label>
+        <label class="check"><input type="checkbox" id="go-digit" checked> Chữ số (0‑9)</label>
+        <label class="check"><input type="checkbox" id="go-sym" checked> Ký hiệu (!@#…)</label>
+        <label class="check" style="grid-column:1/-1"><input type="checkbox" id="go-amb"> Tránh ký tự dễ nhầm (0 O 1 l I)</label>
+      </div>
+      <div class="opts" id="gen-opts-words" hidden>
+        <label class="check"><input type="checkbox" id="gw-cap" checked> Viết hoa chữ đầu</label>
+        <label class="check"><input type="checkbox" id="gw-num" checked> Thêm số</label>
+      </div>
+    </div>
+    <footer><button type="button" class="btn ghost" data-close>Đóng</button><button type="button" class="btn primary" id="gen-use" hidden>Dùng mật khẩu này</button></footer>
+  </form>
+</dialog>
+
+<!-- ================= SETTINGS DIALOG ================= -->
+<dialog id="dlg-settings" class="dlg">
+  <form onsubmit="return false">
+    <header><h3>Cài đặt & sao lưu</h3><button type="button" class="icon-btn" data-close></button></header>
+    <div class="dlg-body">
+      <div class="sect">
+        <h4>Đồng bộ Google Drive</h4>
+        <p class="hint">Két được mã hoá trước khi tải lên một thư mục ẩn trong Google Drive của anh/chị. Google chỉ thấy dữ liệu đã mã hoá.</p>
+        <div class="sync-status"><span class="sd" id="sync-dot2" style="width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none"></span><div style="flex:1;min-width:0"><b id="sync-t2">Chưa kết nối</b><div class="hint" style="font-size:12.5px" id="sync-s2"></div></div></div>
+        <div class="btn-row" style="margin-bottom:12px">
+          <button type="button" class="btn primary" id="sync-connect"></button>
+          <button type="button" class="btn" id="sync-now" hidden></button>
+          <button type="button" class="btn ghost" id="sync-off" hidden>Ngắt kết nối</button>
+        </div>
+        <details id="sync-setup"><summary class="hint" style="cursor:pointer;font-size:13px">Thông tin cấu hình Google Cloud (chỉ làm một lần)</summary>
+          <div style="margin-top:10px" id="sync-setup-body"></div>
+        </details>
+      </div>
+      <div class="sect" id="bio-sect" hidden>
+        <h4>Mở khoá bằng vân tay</h4>
+        <p class="hint" id="bio-hint"></p>
+        <button type="button" class="btn" id="bio-toggle"></button>
+      </div>
+      <div class="sect">
+        <h4>Bảo mật phiên</h4>
+        <div class="row2">
+          <div class="field"><label for="st-lock">Tự khoá sau khi không dùng</label>
+            <select id="st-lock"><option value="1">1 phút</option><option value="5">5 phút</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="0">Không tự khoá</option></select></div>
+          <div class="field"><label for="st-clip">Tự xoá bộ nhớ tạm sau</label>
+            <select id="st-clip"><option value="15">15 giây</option><option value="30">30 giây</option><option value="60">60 giây</option><option value="0">Không xoá</option></select></div>
+        </div>
+      </div>
+      <div class="sect">
+        <h4>Đổi mật khẩu chính</h4>
+        <p class="hint">Toàn bộ dữ liệu sẽ được mã hoá lại bằng mật khẩu mới.</p>
+        <div class="field"><input type="password" id="cp-old" placeholder="Mật khẩu chính hiện tại" autocomplete="current-password"></div>
+        <div class="row2">
+          <div class="field"><input type="password" id="cp-new" placeholder="Mật khẩu mới" autocomplete="new-password"></div>
+          <div class="field"><input type="password" id="cp-new2" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password"></div>
+        </div>
+        <button type="button" class="btn" id="cp-btn">Đổi mật khẩu chính</button>
+      </div>
+      <div class="sect">
+        <h4>Sao lưu & khôi phục</h4>
+        <p class="hint">File sao lưu được mã hoá bằng mật khẩu chính — an toàn để lưu lên USB hoặc Drive.</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="bk-export"></button>
+          <button type="button" class="btn" id="bk-import"></button>
+          <button type="button" class="btn" id="csv-import"></button>
+        </div>
+        <input type="file" id="file-backup" accept=".json,application/json" hidden>
+        <input type="file" id="file-csv" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="sect">
+        <h4 style="color:var(--danger)">Vùng nguy hiểm</h4>
+        <p class="hint">Xoá vĩnh viễn toàn bộ két trên trình duyệt này. Không thể hoàn tác.</p>
+        <button type="button" class="btn" id="wipe-btn" style="color:var(--danger)">Xoá toàn bộ dữ liệu</button>
+      </div>
+    </div>
+    <footer><button type="button" class="btn primary" data-close>Xong</button></footer>
+  </form>
+</dialog>
+
+<!-- ================= ASK DIALOG ================= -->
+<dialog id="dlg-ask" class="dlg" style="width:min(420px,calc(100vw - 24px))">
+  <form id="form-ask">
+    <header><h3 id="ask-title"></h3></header>
+    <div class="dlg-body">
+      <p id="ask-msg"></p>
+      <div class="field" id="ask-input-wrap" hidden><input type="password" id="ask-input" autocomplete="off"></div>
+    </div>
+    <footer><button type="button" class="btn ghost" id="ask-cancel">Huỷ</button><button class="btn primary" id="ask-ok" type="submit">OK</button></footer>
+  </form>
+</dialog>
+
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Két Mật Khẩu — trình quản lý mật khẩu cá nhân, chạy offline
+   Mã hoá: PBKDF2-SHA256 (600.000 vòng) → AES-256-GCM (Web Crypto)
+   Dữ liệu chỉ nằm trong localStorage của trình duyệt này.
+   ========================================================= */
+const STORE = 'ketmk.vault.v1', THEME = 'ketmk.theme', ITER = 600000;
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder(), dec = new TextDecoder();
+/* Chạy trong ứng dụng Android (Capacitor) hay trình duyệt? */
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const nat = (method, opts = {}) => window.Capacitor.nativePromise('KetNative', method, opts);
+const GCLIENT = 'ketmk.gclient';
+
+/* ---------------- icons ---------------- */
+const P = {
+  all:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  star:'<path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/>',
+  brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
+  wifi:'<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r=".6"/>',
+  folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
+  ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
+  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m11.5 11.5 9.5-9.5M17 6l3 3M15 8l2 2"/>',
+  sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  repeat:'<path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/>',
+  down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  cloud:'<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.3 12.5 3.5 3.5 0 0 0 6.5 19z"/>',
+  finger:'<path d="M12 10a2 2 0 0 0-2 2c0 1-.1 2.5-.26 4M14 13.1c0 2.4 0 6.4-1 8.9M17.3 21c.12-.6.43-2.3.5-3M2 12a10 10 0 0 1 18-6M21.8 16c.2-2 .13-5.35 0-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M8.65 22c.21-.66.45-1.32.57-2M9 6.8a6 6 0 0 1 9 5.2v2"/>',
+  dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r=".8"/><circle cx="15.5" cy="15.5" r=".8"/><circle cx="12" cy="12" r=".8"/>',
+};
+const ic = (n, s = 18, fill = false) =>
+  `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CATS = [
+  {id:'login',  name:'Đăng nhập web',   icon:'globe',  color:'#6366f1'},
+  {id:'bank',   name:'Ngân hàng & Ví',  icon:'card',   color:'#059669'},
+  {id:'email',  name:'Email',           icon:'mail',   color:'#0ea5e9'},
+  {id:'social', name:'Mạng xã hội',     icon:'users',  color:'#ec4899'},
+  {id:'work',   name:'Công việc',       icon:'brief',  color:'#f59e0b'},
+  {id:'wifi',   name:'Wi‑Fi & Thiết bị',icon:'wifi',   color:'#8b5cf6'},
+  {id:'other',  name:'Khác',            icon:'folder', color:'#64748b'},
+];
+const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
+
+/* ---------------- crypto ---------------- */
+function toB64(buf){ const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function fromB64(s){ const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; }
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+function randInt(n){ const max = Math.floor(0x100000000 / n) * n, a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= max); return a[0] % n; }
+
+async function deriveKey(pw, salt, iter){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+}
+async function seal(key, salt, iter, obj){
+  const iv = rnd(12);
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(JSON.stringify(obj)));
+  return {app:'ket-mat-khau', v:1, kdf:'PBKDF2-SHA256', iter, salt:toB64(salt), iv:toB64(iv), data:toB64(ct), savedAt:Date.now()};
+}
+async function unseal(blob, pw){
+  const salt = fromB64(blob.salt);
+  const key = await deriveKey(pw, salt, blob.iter);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(blob.iv)}, key, fromB64(blob.data));
+  return {key, salt, iter:blob.iter, vault:JSON.parse(dec.decode(pt))};
+}
+const validBlob = b => b && typeof b === 'object' && b.app === 'ket-mat-khau' && typeof b.salt === 'string' && typeof b.iv === 'string' && typeof b.data === 'string' && Number.isInteger(b.iter) && b.iter >= 100000;
+
+/* ---------------- state ---------------- */
+const S = {oldKeys:[], key:null, salt:null, iter:ITER, vault:null, filter:'all', query:'', sort:'name', sel:null, reveal:false, lastAct:Date.now(), fails:0, waitUntil:0};
+const defaultVault = () => ({entries:[], deleted:{}, settings:{autoLock:5, clipClear:30, sync:{on:false}}});
+function normalizeVault(){
+  const d = defaultVault();
+  S.vault.entries = Array.isArray(S.vault.entries) ? S.vault.entries : [];
+  S.vault.deleted = S.vault.deleted || {};
+  S.vault.settings = Object.assign(d.settings, S.vault.settings || {});
+}
+async function save(opts = {}){
+  localStorage.setItem(STORE, JSON.stringify(await seal(S.key, S.salt, S.iter, S.vault)));
+  if (opts.sync !== false) Sync.schedule();
+}
+const stored = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
+const uid = () => toB64(rnd(9)).replace(/[+/=]/g, '');
+
+/* ---------------- password strength ---------------- */
+const COMMON = ['123456','password','qwerty','abc123','111111','123123','admin','iloveyou','000000','matkhau','anhyeuem','emyeuanh','1q2w3e','letmein','welcome','dragon','monkey','football','baseball','master','sunshine','princess','zaq12wsx','vietnam','hanoi','saigon','asdfgh','zxcvbn','654321','666666','888888','999999'];
+function strength(pw){
+  if (!pw) return {score:-1, bits:0, label:'Chưa nhập'};
+  let pool = 0;
+  if (/[a-z]/.test(pw)) pool += 26;
+  if (/[A-Z]/.test(pw)) pool += 26;
+  if (/\d/.test(pw)) pool += 10;
+  if (/[^A-Za-z0-9]/.test(pw)) pool += 33;
+  let bits = pw.length * Math.log2(pool || 1);
+  const low = pw.toLowerCase();
+  if (new Set(pw).size < pw.length / 2) bits *= 0.7;
+  if (/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|asdf|zxcv)/i.test(pw)) bits -= 12;
+  if (/^\d+$/.test(pw)) bits = Math.min(bits, 30);
+  if (COMMON.some(c => low.includes(c))) bits = Math.min(bits, 22);
+  bits = Math.max(0, Math.round(bits));
+  const score = bits < 28 ? 0 : bits < 40 ? 1 : bits < 60 ? 2 : bits < 80 ? 3 : 4;
+  return {score, bits, label:['Rất yếu','Yếu','Trung bình','Mạnh','Rất mạnh'][score]};
+}
+const SCOL = ['#ef4444','#f97316','#eab308','#22c55e','#10b981'];
+function paintMeter(bar, label, pw){
+  const s = strength(pw);
+  bar.style.width = s.score < 0 ? '0' : ((s.score + 1) * 20) + '%';
+  bar.style.background = SCOL[Math.max(0, s.score)];
+  if (label) { label.textContent = s.score < 0 ? 'Chưa nhập' : `Độ mạnh: ${s.label}`; label.style.color = s.score < 0 ? '' : SCOL[s.score]; }
+  return s;
+}
+
+/* ---------------- generator ---------------- */
+const WORDS = ('an anh ao ba ban bao bay be ben bien binh bo bong buom ca cam canh cao cat cay chan chim cho chua co con cua cuc da dam dao dat den dep dia dien dong dua duong em gai gao gio hai hang hat hoa hoc hong hop huong khe khoi kim la lam lan lua ly mai mang mat may me meo minh moc mua muoi nang nhac nhan nho nui nuoc oc ong phao phong qua quat rau rong rung sach sang sao sen so son song suoi ta tam tao thac than thuyen tien tim toc tra trang tre trong tuyet vang ve vien vit voi vuon xanh xe xoai xuan yen').split(' ');
+const GEN = {mode:'chars', len:20, upper:true, lower:true, digit:true, sym:true, amb:false, wlen:5, wcap:true, wnum:true};
+function genChars(o = GEN){
+  let sets = [];
+  if (o.upper) sets.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+  if (o.lower) sets.push('abcdefghijklmnopqrstuvwxyz');
+  if (o.digit) sets.push('0123456789');
+  if (o.sym) sets.push('!@#$%^&*()-_=+[]{};:,.?/~');
+  if (o.amb) sets = sets.map(s => s.replace(/[0O1lI|]/g, ''));
+  if (!sets.length) return '';
+  const all = sets.join(''), out = sets.map(s => s[randInt(s.length)]);
+  while (out.length < o.len) out.push(all[randInt(all.length)]);
+  for (let i = out.length - 1; i > 0; i--) { const j = randInt(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+  return out.slice(0, o.len).join('');
+}
+function genWords(o = GEN){
+  const w = [];
+  for (let i = 0; i < o.wlen; i++) { let x = WORDS[randInt(WORDS.length)]; if (o.wcap) x = x[0].toUpperCase() + x.slice(1); w.push(x); }
+  if (o.wnum) w.splice(randInt(w.length + 1), 0, String(randInt(90) + 10));
+  return w.join('-');
+}
+const generate = () => GEN.mode === 'words' ? genWords() : genChars();
+const pwHTML = pw => esc(pw).replace(/(\d+)|([^A-Za-z0-9&;]|&amp;|&lt;|&gt;|&quot;|&#39;)/g, (m, d) => d ? `<span class="d">${m}</span>` : `<span class="s">${m}</span>`);
+
+/* ---------------- analysis ---------------- */
+const OLD_DAYS = 180;
+function analyze(){
+  const es = S.vault.entries, counts = new Map(), res = new Map();
+  es.forEach(e => e.password && counts.set(e.password, (counts.get(e.password) || 0) + 1));
+  let weak = 0, reused = 0, old = 0, bad = 0;
+  for (const e of es) {
+    const r = {weak:false, reused:false, old:false};
+    if (e.password) {
+      r.weak = strength(e.password).score <= 1;
+      r.reused = counts.get(e.password) > 1;
+      r.old = Date.now() - (e.pwUpdated || e.created) > OLD_DAYS * 864e5;
+    }
+    weak += r.weak; reused += r.reused; old += r.old;
+    if (r.weak || r.reused || r.old) bad++;
+    res.set(e.id, r);
+  }
+  const score = es.length ? Math.round(100 * (es.length - bad) / es.length) : 100;
+  return {res, weak, reused, old, bad, score};
+}
+
+/* ---------------- helpers ---------------- */
+function toast(msg, icon = 'check'){
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = ic(icon, 16) + `<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+let clipTimer;
+async function copyText(text, what){
+  try { if (NATIVE) await nat('copy', {text, label:what, sensitive:true}); else await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  const sec = S.vault ? S.vault.settings.clipClear : 30;
+  toast(sec ? `Đã sao chép ${what} — tự xoá sau ${sec} giây` : `Đã sao chép ${what}`);
+  clearTimeout(clipTimer);
+  if (sec) clipTimer = setTimeout(() => (NATIVE ? nat('clearClipboard') : navigator.clipboard.writeText('')).catch(() => {}), sec * 1000);
+}
+function normUrl(u){
+  if (!u) return '';
+  u = u.trim();
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; }
+}
+const host = u => { try { return new URL(normUrl(u)).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const fmtDate = t => t ? new Date(t).toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit', year:'numeric'}) : '—';
+function ago(t){
+  const d = Math.floor((Date.now() - t) / 864e5);
+  if (d < 1) return 'hôm nay'; if (d < 30) return d + ' ngày trước';
+  if (d < 365) return Math.floor(d / 30) + ' tháng trước'; return Math.floor(d / 365) + ' năm trước';
+}
+function guessCat(text){
+  const s = text.toLowerCase();
+  if (/(bank|vietcombank|vcb|techcombank|tcb|mbbank|bidv|vpbank|acb|tpbank|agribank|vietinbank|sacombank|hdbank|momo|zalopay|vnpay|shopeepay|paypal|visa|mastercard|binance|ví)/.test(s)) return 'bank';
+  if (/(mail|gmail|outlook|hotmail|yahoo|proton)/.test(s)) return 'email';
+  if (/(facebook|instagram|tiktok|twitter|x\.com|zalo|threads|linkedin|reddit|discord|telegram|youtube|messenger)/.test(s)) return 'social';
+  if (/(slack|jira|atlassian|github|gitlab|notion|office|microsoft|teams|aws|azure|vpn)/.test(s)) return 'work';
+  if (/(wifi|wi-fi|router|modem|camera)/.test(s)) return 'wifi';
+  return 'login';
+}
+
+/* ---------------- dialogs ---------------- */
+document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close(); });
+function ask({title, msg, ok = 'Đồng ý', danger = false, input = false, placeholder = '', type = 'password', value = ''}){
+  return new Promise(resolve => {
+    const d = $('#dlg-ask'), inp = $('#ask-input');
+    $('#ask-title').textContent = title; $('#ask-msg').textContent = msg;
+    $('#ask-ok').textContent = ok; $('#ask-ok').className = 'btn ' + (danger ? 'danger' : 'primary');
+    $('#ask-input-wrap').hidden = !input; inp.value = value; inp.type = type; inp.placeholder = placeholder; inp.required = input;
+    let done = false;
+    const finish = v => { if (done) return; done = true; d.close(); resolve(v); };
+    $('#form-ask').onsubmit = ev => { ev.preventDefault(); finish(input ? inp.value : true); };
+    $('#ask-cancel').onclick = () => finish(input ? null : false);
+    d.onclose = () => finish(input ? null : false);
+    d.showModal(); if (input) inp.focus();
+  });
+}
+
+/* =========================================================
+   LOCK SCREEN
+   ========================================================= */
+function showLock(autoBio = false){
+  const has = !!stored();
+  $('#app').hidden = true; $('#lock').hidden = false;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  $('#lock-logo').innerHTML = ic('lock', 28);
+  $('#setup-extra').hidden = has; $('#forgot-wrap').hidden = !has; $('#restore-wrap').hidden = has;
+  $('#mp2').required = !has;
+  $('#lock-sub').textContent = has ? 'Nhập mật khẩu chính để mở két' : 'Tạo mật khẩu chính để bắt đầu';
+  $('#lock-btn').innerHTML = has ? ic('key', 16) + ' Mở khoá' : ic('shield', 16) + ' Tạo két mật khẩu';
+  $('#mp1').autocomplete = has ? 'current-password' : 'new-password';
+  $('#lock-note').innerHTML = has
+    ? (NATIVE ? '🔒 Dữ liệu được mã hoá AES‑256 trên điện thoại này. Nếu bật đồng bộ, chỉ bản đã mã hoá được gửi lên Google Drive.' : '🔒 Dữ liệu được mã hoá AES‑256 và chỉ lưu trên trình duyệt này. Không có gì được gửi lên mạng.')
+    : '⚠️ <b>Hãy ghi nhớ mật khẩu chính.</b> Đây là chìa khoá duy nhất — nếu quên, không ai (kể cả ứng dụng) có thể khôi phục dữ liệu.';
+  $('#mp1').value = ''; $('#mp2').value = ''; $('#lock-err').textContent = '';
+  paintMeter($('#mp-meter'), $('#mp-label'), '');
+  updateBioBtn();
+  if (!NATIVE) return setTimeout(() => $('#mp1').focus(), 50);
+  bioRefresh().then(() => {
+    updateBioBtn();
+    if (has && Bio.enrolled && Bio.available) { if (autoBio) bioUnlock(); }
+    else setTimeout(() => $('#mp1').focus(), 50);
+  });
+}
+$('#mp-eye').innerHTML = ic('eye');
+$('#mp-eye').onclick = () => { const t = $('#mp1').type === 'password' ? 'text' : 'password'; $('#mp1').type = t; $('#mp2').type = t; $('#mp-eye').innerHTML = ic(t === 'text' ? 'eyeoff' : 'eye'); };
+$('#mp1').addEventListener('input', () => { if (!stored()) paintMeter($('#mp-meter'), $('#mp-label'), $('#mp1').value); });
+
+$('#lock-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const err = $('#lock-err'), btn = $('#lock-btn'), pw = $('#mp1').value, blob = stored();
+  err.textContent = '';
+  if (!blob) {
+    if (pw.length < 8) return err.textContent = 'Mật khẩu chính cần ít nhất 8 ký tự.';
+    if (pw !== $('#mp2').value) return err.textContent = 'Hai mật khẩu không khớp.';
+    if (strength(pw).score < 2 && !(await ask({title:'Mật khẩu chính khá yếu', msg:'Mật khẩu chính bảo vệ toàn bộ két. Bạn vẫn muốn dùng mật khẩu này?', ok:'Vẫn dùng'}))) return;
+  }
+  const wait = S.waitUntil - Date.now();
+  if (wait > 0) return err.textContent = `Sai quá nhiều lần. Thử lại sau ${Math.ceil(wait / 1000)} giây.`;
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Đang xử lý…';
+  try {
+    if (!blob) {
+      S.salt = rnd(16); S.iter = ITER; S.key = await deriveKey(pw, S.salt, S.iter); S.vault = defaultVault();
+      await save(); toast('Đã tạo két mật khẩu');
+    } else {
+      const r = await unseal(blob, pw);
+      Object.assign(S, {key:r.key, salt:r.salt, iter:r.iter, vault:r.vault});
+      normalizeVault();
+      S.fails = 0;
+    }
+    $('#mp1').value = $('#mp2').value = '';
+    enterApp();
+    bioOffer();
+  } catch (e) {
+    S.fails++;
+    if (S.fails >= 3) S.waitUntil = Date.now() + Math.min(30, 2 ** (S.fails - 3)) * 1000;
+    err.textContent = 'Mật khẩu chính không đúng.';
+    $('#mp1').select();
+  } finally { btn.disabled = false; btn.innerHTML = old; }
+});
+
+$('#forgot-btn').onclick = async () => {
+  const ok = await ask({title:'Quên mật khẩu chính', msg:'Rất tiếc, mật khẩu chính không thể khôi phục vì dữ liệu được mã hoá bằng chính nó. Cách duy nhất là xoá két hiện tại và tạo két mới (toàn bộ mật khẩu đã lưu sẽ mất). Nếu có file sao lưu, bạn có thể khôi phục sau khi tạo két mới.', ok:'Xoá két & tạo mới', danger:true});
+  if (!ok) return;
+  const sure = await ask({title:'Xác nhận lần cuối', msg:'Gõ XOA để xác nhận xoá vĩnh viễn.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
+  if (sure && sure.trim().toUpperCase() === 'XOA') { localStorage.removeItem(STORE); await bioDisable(); toast('Đã xoá két', 'trash'); showLock(); }
+};
+
+function lock(){
+  clearTimeout(Sync.timer); Sync.token = null; Sync.again = false; S.oldKeys = [];
+  S.key = null; S.vault = null; S.salt = null; S.sel = null; S.reveal = false;
+  $('#detail').innerHTML = ''; $('#list').innerHTML = '';
+  document.body.classList.remove('show-detail', 'nav-open');
+  showLock();
+}
+
+/* =========================================================
+   MAIN APP
+   ========================================================= */
+function enterApp(){
+  $('#lock').hidden = true; $('#app').hidden = false;
+  S.lastAct = Date.now(); S.filter = 'all'; S.query = ''; S.sel = null; $('#q').value = '';
+  render(); renderSyncUI();
+  if (S.vault.settings.sync.on) syncNow(false);
+}
+function render(){ const a = analyze(); renderNav(a); renderList(a); renderDetail(a); }
+
+const FILTERS = {
+  all:{name:'Tất cả', icon:'all'}, fav:{name:'Yêu thích', icon:'star'},
+  issues:{name:'Kiểm tra bảo mật', icon:'shield'},
+  weak:{name:'Mật khẩu yếu', icon:'alert'}, reused:{name:'Mật khẩu dùng lại', icon:'repeat'}, old:{name:'Mật khẩu cũ', icon:'clock'},
+};
+function renderNav(a){
+  const es = S.vault.entries, n = id => es.filter(e => e.category === id).length;
+  const btn = (id, label, icon, count, color, bad) => `<button data-f="${id}" class="${S.filter === id ? 'active' : ''}">
+    ${color ? `<span class="dot" style="background:${color}">${ic(icon, 13)}</span>` : ic(icon, 18)}<span>${label}</span>
+    <span class="count ${bad ? 'bad' : ''}">${count}</span></button>`;
+  $('#nav').innerHTML =
+    btn('all', 'Tất cả', 'all', es.length) +
+    btn('fav', 'Yêu thích', 'star', es.filter(e => e.fav).length) +
+    btn('issues', 'Kiểm tra bảo mật', 'shield', a.bad || '✓', null, a.bad > 0) +
+    '<h4>Danh mục</h4>' +
+    CATS.map(c => btn(c.id, c.name, c.icon, n(c.id), c.color)).join('');
+}
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  setFilter(b.dataset.f); document.body.classList.remove('nav-open');
+});
+function setFilter(f){ S.filter = f; S.sel = null; document.body.classList.remove('show-detail'); render(); }
+
+function visibleEntries(a){
+  let es = S.vault.entries.slice();
+  const f = S.filter;
+  if (f === 'fav') es = es.filter(e => e.fav);
+  else if (f === 'issues') es = es.filter(e => { const r = a.res.get(e.id); return r.weak || r.reused || r.old; });
+  else if (f === 'weak' || f === 'reused' || f === 'old') es = es.filter(e => a.res.get(e.id)[f]);
+  else if (f !== 'all') es = es.filter(e => e.category === f);
+  const q = S.query.trim().toLowerCase();
+  if (q) es = es.filter(e => [e.title, e.username, e.url, e.notes].some(x => (x || '').toLowerCase().includes(q)));
+  const by = {name:(x, y) => x.title.localeCompare(y.title, 'vi'), updated:(x, y) => y.updated - x.updated, created:(x, y) => y.created - x.created}[S.sort];
+  return es.sort(by);
+}
+function renderList(a){
+  const es = visibleEntries(a);
+  const title = FILTERS[S.filter]?.name || catOf(S.filter).name;
+  $('#list-title').textContent = title; $('#list-count').textContent = es.length;
+  $('#list-hint').textContent = S.query ? `Kết quả cho “${S.query}”` : '';
+  if (!es.length) {
+    const msg = S.query ? 'Không tìm thấy mục nào phù hợp.'
+      : S.filter === 'issues' || FILTERS[S.filter] && S.filter !== 'all' && S.filter !== 'fav' ? '🎉 Không có vấn đề nào. Tuyệt vời!'
+      : S.filter === 'fav' ? 'Chưa có mục yêu thích. Bấm ⭐ trong một mục để ghim.'
+      : 'Chưa có mục nào. Bấm “Thêm mục mới” để bắt đầu.';
+    $('#list').innerHTML = `<li class="empty">${ic('key', 36)}<div>${msg}</div></li>`;
+    return;
+  }
+  $('#list').innerHTML = es.map(e => {
+    const c = catOf(e.category), r = a.res.get(e.id);
+    const flags = [r.weak && '#ef4444', r.reused && '#f97316', r.old && '#eab308'].filter(Boolean).map(col => `<span class="flag" style="background:${col}"></span>`).join('');
+    return `<li class="item ${S.sel === e.id ? 'sel' : ''}" data-id="${e.id}">
+      <div class="avatar" style="background:${c.color}">${esc((e.title.trim()[0] || '?'))}</div>
+      <div class="meta"><div class="t"><span style="overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</span>${e.fav ? `<span style="color:#f59e0b">${ic('star', 13, true)}</span>` : ''}</div>
+      <div class="u">${esc(e.username || host(e.url) || c.name)}</div></div>
+      <div class="flags">${flags}</div></li>`;
+  }).join('');
+}
+$('#list').addEventListener('click', e => {
+  const li = e.target.closest('[data-id]'); if (!li) return;
+  S.sel = li.dataset.id; S.reveal = false; document.body.classList.add('show-detail'); render();
+});
+$('#q').addEventListener('input', e => { S.query = e.target.value; const a = analyze(); renderList(a); });
+$('#sort').addEventListener('change', e => { S.sort = e.target.value; renderList(analyze()); });
+
+function renderDetail(a){
+  const e = S.vault.entries.find(x => x.id === S.sel);
+  const D = $('#detail');
+  if (!e) return renderOverview(a);
+  const c = catOf(e.category), r = a.res.get(e.id), st = strength(e.password);
+  const alerts = [];
+  if (r.weak) alerts.push(['bad', 'Mật khẩu yếu', 'Dễ bị đoán hoặc dò ra. Nên đổi sang mật khẩu ngẫu nhiên dài hơn.']);
+  if (r.reused) alerts.push(['warn', 'Mật khẩu đang dùng lại ở nơi khác', 'Nếu một trang bị lộ, các tài khoản dùng chung mật khẩu đều gặp nguy.']);
+  if (r.old) alerts.push(['warn', 'Mật khẩu đã cũ', `Đã hơn ${OLD_DAYS / 30} tháng chưa đổi (lần cuối ${ago(e.pwUpdated || e.created)}).`]);
+  const u = normUrl(e.url);
+  D.innerHTML = `<div class="detail-inner">
+    <div class="d-head">
+      <button class="icon-btn back-btn" data-act="back" title="Quay lại">${ic('back')}</button>
+      <div class="avatar lg" style="background:${c.color}">${esc(e.title.trim()[0] || '?')}</div>
+      <div style="min-width:0"><h1>${esc(e.title)}</h1><span class="chip">${ic(c.icon, 13)} ${c.name}</span></div>
+      <div class="d-actions">
+        <button class="icon-btn ${e.fav ? 'on' : ''}" data-act="fav" title="${e.fav ? 'Bỏ yêu thích' : 'Yêu thích'}">${ic('star', 18, e.fav)}</button>
+        <button class="icon-btn" data-act="edit" title="Sửa (E)">${ic('edit')}</button>
+        <button class="icon-btn" data-act="del" title="Xoá">${ic('trash')}</button>
+      </div>
+    </div>
+    ${alerts.length ? `<div class="alerts">${alerts.map(([k, t, d]) => `<div class="alert ${k}">${ic('alert', 18)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>` : ''}
+    <div class="card fields">
+      ${e.username ? `<div class="frow"><div class="grow"><div class="lbl">Tên đăng nhập</div><div class="val">${esc(e.username)}</div></div>
+        <button class="icon-btn" data-act="cu" title="Sao chép">${ic('copy')}</button></div>` : ''}
+      ${e.password ? `<div class="frow"><div class="grow"><div class="lbl">Mật khẩu</div>
+        <div class="val pw mono">${S.reveal ? pwHTML(e.password) : '•'.repeat(Math.min(16, e.password.length))}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><div class="meter" style="width:120px"><i style="width:${(st.score + 1) * 20}%;background:${SCOL[st.score]}"></i></div>
+        <small style="color:${SCOL[st.score]}">${st.label}</small></div></div>
+        <button class="icon-btn" data-act="reveal" title="Hiện/ẩn">${ic(S.reveal ? 'eyeoff' : 'eye')}</button>
+        <button class="icon-btn" data-act="cp" title="Sao chép">${ic('copy')}</button></div>` : ''}
+      ${e.url ? `<div class="frow"><div class="grow"><div class="lbl">Website</div><div class="val">${esc(e.url)}</div></div>
+        ${u ? `<button class="icon-btn" data-act="open" title="Mở trang">${ic('ext')}</button>` : ''}
+        <button class="icon-btn" data-act="curl" title="Sao chép">${ic('copy')}</button></div>` : ''}
+      ${e.notes ? `<div class="frow"><div class="grow"><div class="lbl">Ghi chú</div><div class="val notes">${esc(e.notes)}</div></div></div>` : ''}
+      ${!e.username && !e.password && !e.url && !e.notes ? `<div class="frow"><div class="grow" style="color:var(--muted)">Mục này chưa có thông tin. Bấm ✏️ để thêm.</div></div>` : ''}
+    </div>
+    <div class="timeline">
+      <span>Tạo: ${fmtDate(e.created)}</span><span>Cập nhật: ${fmtDate(e.updated)}</span>
+      ${e.password ? `<span>Đổi mật khẩu: ${ago(e.pwUpdated || e.created)}</span>` : ''}
+    </div></div>`;
+}
+$('#detail').addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act], [data-goto]'); if (!b) return;
+  if (b.dataset.goto) return setFilter(b.dataset.goto);
+  const e = S.vault.entries.find(x => x.id === S.sel);
+  switch (b.dataset.act) {
+    case 'back': S.sel = null; document.body.classList.remove('show-detail'); render(); break;
+    case 'fav': e.fav = !e.fav; e.updated = Date.now(); await save(); render(); break;
+    case 'edit': openEntry(e); break;
+    case 'del':
+      if (await ask({title:'Xoá mục này?', msg:`“${e.title}” sẽ bị xoá vĩnh viễn.`, ok:'Xoá', danger:true})) {
+        S.vault.entries = S.vault.entries.filter(x => x !== e); S.vault.deleted[e.id] = Date.now(); S.sel = null; document.body.classList.remove('show-detail');
+        await save(); render(); toast('Đã xoá', 'trash');
+      } break;
+    case 'reveal': S.reveal = !S.reveal; renderDetail(analyze()); break;
+    case 'cu': copyText(e.username, 'tên đăng nhập'); break;
+    case 'cp': copyText(e.password, 'mật khẩu'); break;
+    case 'curl': copyText(e.url, 'địa chỉ web'); break;
+    case 'open': { const u = normUrl(e.url); if (u) NATIVE ? nat('openUrl', {url:u}).catch(() => toast('Không mở được liên kết', 'alert')) : window.open(u, '_blank', 'noopener,noreferrer'); break; }
+    case 'new': openEntry(null); break;
+    case 'gen': openGen(); break;
+  }
+});
+
+function renderOverview(a){
+  const total = S.vault.entries.length;
+  const col = a.score >= 80 ? 'var(--ok)' : a.score >= 50 ? 'var(--warn)' : 'var(--danger)';
+  const msg = !total ? 'Két đang trống. Hãy thêm tài khoản đầu tiên của bạn.'
+    : a.bad === 0 ? 'Tuyệt vời! Tất cả mật khẩu đều mạnh, không trùng lặp và còn mới.'
+    : `Có ${a.bad} mục cần chú ý. Hãy xử lý những mục yếu và bị dùng lại trước.`;
+  const stat = (f, n, label, icon, color) => `<button class="card stat" data-goto="${f}"><div class="n" style="color:${n ? color : 'var(--text)'}">${n}</div><div class="l">${ic(icon, 14)} ${label}</div></button>`;
+  $('#detail').innerHTML = `<div class="detail-inner">
+    <div class="card ov-top">
+      <div class="ring" style="--p:${a.score};--c:${col}"><div><div><b>${a.score}</b><small>điểm an toàn</small></div></div></div>
+      <div><h2 style="margin:0 0 6px;font-size:20px">Tổng quan bảo mật</h2><p style="margin:0 0 14px;color:var(--muted)">${msg}</p>
+      <div class="btn-row"><button class="btn primary" data-act="new">${ic('plus', 16)} Thêm mục mới</button><button class="btn" data-act="gen">${ic('dice', 16)} Tạo mật khẩu</button></div></div>
+    </div>
+    <div class="stats">
+      ${stat('all', total, 'Tổng số mục', 'key', 'var(--accent)')}
+      ${stat('weak', a.weak, 'Mật khẩu yếu', 'alert', 'var(--danger)')}
+      ${stat('reused', a.reused, 'Bị dùng lại', 'repeat', 'var(--warn)')}
+      ${stat('old', a.old, `Cũ hơn ${OLD_DAYS / 30} tháng`, 'clock', 'var(--warn)')}
+    </div>
+    <div class="card tips"><h3>💡 Mẹo giữ an toàn</h3><ul>
+      <li>Mỗi tài khoản một mật khẩu riêng — dùng nút <b>Tạo ngẫu nhiên</b> khi thêm mục.</li>
+      <li>Ưu tiên mật khẩu từ 14 ký tự trở lên, hoặc cụm 5 từ trở lên.</li>
+      <li>Bật xác thực 2 lớp (2FA) cho email và ngân hàng.</li>
+      <li>Định kỳ <b>Xuất bản sao lưu</b> (Cài đặt) và cất ở nơi an toàn — dữ liệu chỉ nằm trên trình duyệt này.</li>
+    </ul></div></div>`;
+}
+
+/* ---------------- entry dialog ---------------- */
+let editing = null;
+$('#ef-cat').innerHTML = CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+$('#ef-eye').innerHTML = ic('eye');
+$('#ef-gen').innerHTML = ic('dice', 15) + ' Tạo';
+function openEntry(e){
+  editing = e;
+  $('#entry-title').textContent = e ? 'Sửa mục' : 'Thêm mục mới';
+  $('#ef-title').value = e?.title || '';
+  $('#ef-cat').value = e?.category || (CATS.some(c => c.id === S.filter) ? S.filter : 'login');
+  $('#ef-fav').checked = e ? !!e.fav : S.filter === 'fav';
+  $('#ef-user').value = e?.username || ''; $('#ef-pw').value = e?.password || '';
+  $('#ef-url').value = e?.url || ''; $('#ef-notes').value = e?.notes || '';
+  $('#ef-pw').type = 'password'; $('#ef-eye').innerHTML = ic('eye');
+  efMeter(); $('#dlg-entry').showModal(); $('#ef-title').focus();
+}
+function efMeter(){
+  const pw = $('#ef-pw').value; paintMeter($('#ef-meter'), $('#ef-label'), pw);
+  const dup = pw && S.vault.entries.some(x => x !== editing && x.password === pw);
+  $('#ef-warn').textContent = dup ? '⚠ Đang dùng ở mục khác' : ''; $('#ef-warn').style.color = 'var(--warn)';
+}
+$('#ef-pw').addEventListener('input', efMeter);
+$('#ef-eye').onclick = () => { const p = $('#ef-pw'); p.type = p.type === 'password' ? 'text' : 'password'; $('#ef-eye').innerHTML = ic(p.type === 'text' ? 'eyeoff' : 'eye'); };
+$('#ef-gen').onclick = () => { $('#ef-pw').value = generate(); $('#ef-pw').type = 'text'; $('#ef-eye').innerHTML = ic('eyeoff'); efMeter(); };
+$('#ef-url').addEventListener('blur', () => {
+  if (!editing && $('#ef-url').value && $('#ef-cat').value === 'login') $('#ef-cat').value = guessCat($('#ef-url').value + ' ' + $('#ef-title').value);
+});
+$('#form-entry').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const now = Date.now(), title = $('#ef-title').value.trim();
+  if (!title) return $('#ef-title').focus();
+  const data = {title, category:$('#ef-cat').value, fav:$('#ef-fav').checked, username:$('#ef-user').value.trim(),
+    password:$('#ef-pw').value, url:$('#ef-url').value.trim(), notes:$('#ef-notes').value};
+  if (editing) {
+    const cur = S.vault.entries.find(x => x.id === editing.id);
+    if (cur) editing = cur; else { S.vault.entries.push(editing); delete S.vault.deleted[editing.id]; }
+    if (editing.password !== data.password) data.pwUpdated = now;
+    Object.assign(editing, data, {updated:now}); S.sel = editing.id;
+  } else {
+    const e = Object.assign({id:uid(), created:now, updated:now, pwUpdated:now}, data);
+    S.vault.entries.push(e); S.sel = e.id;
+    if (S.filter !== 'all' && S.filter !== e.category && !(S.filter === 'fav' && e.fav)) S.filter = 'all';
+  }
+  await save(); $('#dlg-entry').close(); S.reveal = false; document.body.classList.add('show-detail'); render();
+  toast(editing ? 'Đã lưu thay đổi' : 'Đã thêm mục mới');
+});
+
+/* ---------------- generator dialog ---------------- */
+let genTarget = null;
+$('#gen-refresh').innerHTML = ic('refresh'); $('#gen-copy').innerHTML = ic('copy');
+function genRefresh(){
+  const pw = generate(); $('#gen-out').innerHTML = pwHTML(pw); $('#gen-out').dataset.pw = pw;
+  const s = paintMeter($('#gen-meter'), $('#gen-label'), pw);
+  const bits = GEN.mode === 'words' ? Math.round(GEN.wlen * Math.log2(WORDS.length) + (GEN.wnum ? Math.log2(90) : 0)) : s.bits;
+  $('#gen-bits').textContent = `≈ ${bits} bit entropy`;
+}
+function syncGenUI(){
+  const w = GEN.mode === 'words';
+  document.querySelectorAll('#gen-mode button').forEach(b => b.classList.toggle('on', b.dataset.m === GEN.mode));
+  $('#gen-opts-chars').hidden = w; $('#gen-opts-words').hidden = !w;
+  const r = $('#gen-len'); r.min = w ? 3 : 8; r.max = w ? 10 : 64; r.value = w ? GEN.wlen : GEN.len;
+  $('#gen-len-v').textContent = r.value; $('#gen-len-lbl').textContent = w ? 'Số từ' : 'Độ dài';
+}
+function openGen(target = null){
+  genTarget = target; $('#gen-use').hidden = !target; syncGenUI(); genRefresh(); $('#dlg-gen').showModal();
+}
+$('#gen-mode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; GEN.mode = b.dataset.m; syncGenUI(); genRefresh(); });
+$('#gen-len').addEventListener('input', e => { const v = +e.target.value; if (GEN.mode === 'words') GEN.wlen = v; else GEN.len = v; $('#gen-len-v').textContent = v; genRefresh(); });
+[['go-upper','upper'],['go-lower','lower'],['go-digit','digit'],['go-sym','sym'],['go-amb','amb'],['gw-cap','wcap'],['gw-num','wnum']].forEach(([id, k]) =>
+  $('#' + id).addEventListener('change', e => {
+    GEN[k] = e.target.checked;
+    if (!GEN.upper && !GEN.lower && !GEN.digit && !GEN.sym) { GEN.lower = true; $('#go-lower').checked = true; toast('Cần chọn ít nhất một loại ký tự', 'alert'); }
+    genRefresh();
+  }));
+$('#gen-refresh').onclick = genRefresh;
+$('#gen-copy').onclick = () => copyText($('#gen-out').dataset.pw, 'mật khẩu');
+$('#gen-use').onclick = () => { if (genTarget) { genTarget($('#gen-out').dataset.pw); } $('#dlg-gen').close(); };
+$('#ef-gen').addEventListener('contextmenu', e => { e.preventDefault(); openGen(pw => { $('#ef-pw').value = pw; $('#ef-pw').type = 'text'; efMeter(); }); });
+$('#ef-gen').title = 'Tạo mật khẩu mạnh (chuột phải để tuỳ chỉnh)';
+
+/* ---------------- settings ---------------- */
+$('#bk-export').innerHTML = ic('down', 16) + ' Xuất bản sao lưu';
+$('#bk-import').innerHTML = ic('up', 16) + ' Khôi phục từ bản sao lưu';
+$('#csv-import').innerHTML = ic('file', 16) + ' Nhập CSV từ trình duyệt';
+function openSettings(focusSync){
+  $('#st-lock').value = String(S.vault.settings.autoLock); $('#st-clip').value = String(S.vault.settings.clipClear);
+  ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
+  renderSyncUI(); renderSyncSetup(); bioRefresh().then(renderBioUI); $('#sync-setup').open = !!focusSync && !NATIVE && !localStorage.getItem(GCLIENT);
+  $('#dlg-settings').showModal();
+}
+$('#st-lock').onchange = async e => { S.vault.settings.autoLock = +e.target.value; await save(); toast('Đã lưu cài đặt'); };
+$('#st-clip').onchange = async e => { S.vault.settings.clipClear = +e.target.value; await save(); toast('Đã lưu cài đặt'); };
+
+$('#cp-btn').onclick = async () => {
+  const o = $('#cp-old').value, n = $('#cp-new').value, n2 = $('#cp-new2').value;
+  try { await unseal(stored(), o); } catch { return toast('Mật khẩu chính hiện tại không đúng', 'alert'); }
+  if (n.length < 8) return toast('Mật khẩu mới cần ít nhất 8 ký tự', 'alert');
+  if (n !== n2) return toast('Hai mật khẩu mới không khớp', 'alert');
+  const b = $('#cp-btn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Đang mã hoá lại…';
+  S.oldKeys.push({salt:toB64(S.salt), iter:S.iter, key:S.key});
+  if (S.vault.settings.sync.on) S.vault.settings.sync.pushKey = true;
+  S.salt = rnd(16); S.iter = ITER; S.key = await deriveKey(n, S.salt, S.iter); await save();
+  b.disabled = false; b.textContent = 'Đổi mật khẩu chính';
+  ['#cp-old','#cp-new','#cp-new2'].forEach(s => $(s).value = '');
+  toast('Đã đổi mật khẩu chính');
+  if (Bio.enrolled) await bioEnable('Xác nhận vân tay để dùng với mật khẩu chính mới');
+};
+
+$('#bk-export').onclick = async () => {
+  await save({sync:false});
+  const name = `ket-mat-khau-saoluu-${new Date().toISOString().slice(0, 10)}.json`;
+  if (NATIVE) {
+    try { await nat('saveFile', {name, content:JSON.stringify(stored(), null, 2)}); toast('Đã lưu bản sao lưu (đã mã hoá)', 'down'); }
+    catch (e) { if (e.code !== 'CANCELED') toast(e.message || 'Không lưu được file', 'alert'); }
+    return;
+  }
+  const blob = new Blob([JSON.stringify(stored(), null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Đã xuất bản sao lưu (đã mã hoá)', 'down');
+};
+$('#bk-import').onclick = () => { $('#file-backup').value = ''; $('#file-backup').click(); };
+$('#file-backup').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  let blob; try { blob = JSON.parse(await f.text()); } catch { blob = null; }
+  if (!validBlob(blob)) return toast('File không phải bản sao lưu hợp lệ', 'alert');
+  const pw = await ask({title:'Khôi phục bản sao lưu', msg:'Nhập mật khẩu chính của bản sao lưu này. Các mục trong bản sao lưu sẽ được gộp vào két hiện tại (mục trùng sẽ được bỏ qua).', ok:'Khôi phục', input:true, placeholder:'Mật khẩu chính của bản sao lưu'});
+  if (pw == null) return;
+  let r; try { r = await unseal(blob, pw); } catch { return toast('Sai mật khẩu hoặc file bị hỏng', 'alert'); }
+  const ids = new Set(S.vault.entries.map(x => x.id));
+  const sig = x => [x.title, x.username, x.password, x.url].join('\u0000');
+  const sigs = new Set(S.vault.entries.map(sig));
+  let added = 0;
+  for (const x of (r.vault.entries || [])) {
+    if (!x || typeof x.title !== 'string' || sigs.has(sig(x))) continue;
+    if (ids.has(x.id)) x.id = uid();
+    S.vault.entries.push(x); ids.add(x.id); sigs.add(sig(x)); added++;
+  }
+  await save(); render(); toast(`Đã khôi phục ${added} mục`, 'up');
+};
+
+$('#csv-import').onclick = () => { $('#file-csv').value = ''; $('#file-csv').click(); };
+function parseCSV(t){
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+$('#file-csv').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rows = parseCSV((await f.text()).replace(/^﻿/, ''));
+  if (rows.length < 2) return toast('File CSV trống', 'alert');
+  const h = rows[0].map(x => x.trim().toLowerCase());
+  const col = (...names) => { for (const n of names) { const i = h.indexOf(n); if (i >= 0) return i; } return -1; };
+  const iT = col('name','title'), iU = col('url','login_uri','website'), iN = col('username','login_username','user','email','login'),
+        iP = col('password','login_password'), iNo = col('note','notes','extra','comments');
+  if (iP < 0) return toast('Không tìm thấy cột "password" trong CSV', 'alert');
+  const ok = await ask({title:'Nhập từ CSV', msg:`Tìm thấy ${rows.length - 1} dòng. Gộp vào két? (File CSV chứa mật khẩu ở dạng chữ thường — hãy xoá file đó sau khi nhập.)`, ok:'Nhập'});
+  if (!ok) return;
+  const now = Date.now(), sigs = new Set(S.vault.entries.map(x => [x.username, x.password, host(x.url)].join('\u0000')));
+  let added = 0;
+  for (const r of rows.slice(1)) {
+    const g = i => i >= 0 ? (r[i] || '').trim() : '';
+    const url = g(iU), user = g(iN), pw = i => r[i] ?? '';
+    const password = pw(iP), title = g(iT) || host(url) || user || 'Không tên';
+    const s = [user, password, host(url)].join('\u0000');
+    if (sigs.has(s) || (!password && !user)) continue;
+    sigs.add(s);
+    S.vault.entries.push({id:uid(), title, category:guessCat(url + ' ' + title), fav:false, username:user, password, url, notes:g(iNo), created:now, updated:now, pwUpdated:now});
+    added++;
+  }
+  await save(); render(); toast(`Đã nhập ${added} mục`, 'file');
+};
+
+$('#wipe-btn').onclick = async () => {
+  const sure = await ask({title:'Xoá toàn bộ dữ liệu?', msg:'Toàn bộ mật khẩu sẽ bị xoá vĩnh viễn khỏi trình duyệt này. Gõ XOA để xác nhận.', ok:'Xoá vĩnh viễn', danger:true, input:true, placeholder:'XOA'});
+  if (sure && sure.trim().toUpperCase() === 'XOA') { localStorage.removeItem(STORE); await bioDisable(); lock(); toast('Đã xoá toàn bộ dữ liệu', 'trash'); }
+};
+
+/* =========================================================
+   ĐỒNG BỘ GOOGLE DRIVE
+   - Lưu 1 file đã mã hoá trong appDataFolder (thư mục ẩn, chỉ app này đọc được)
+   - Gộp theo từng mục: bản sửa sau cùng thắng; mục đã xoá được ghi nhận (tombstone)
+   - Nếu bản trên Google dùng mật khẩu chính khác → hỏi mật khẩu đó rồi dùng chung
+   ========================================================= */
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const SYNC_NAME = 'ket-mat-khau-vault.json';
+class SyncError extends Error { constructor(code, msg){ super(msg); this.code = code; } }
+const Sync = {
+  token:null, exp:0, busy:false, again:false, timer:null, state:'off', msg:'', last:0,
+  schedule(){ if (!S.vault?.settings.sync.on) return; clearTimeout(this.timer); this.timer = setTimeout(() => syncNow(false), 2500); },
+};
+const timeStr = t => new Date(t).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+
+function loadGIS(){
+  return new Promise((res, rej) => {
+    if (window.google?.accounts?.oauth2) return res();
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = () => res(); sc.onerror = () => rej(new SyncError('NET', 'Không tải được thư viện đăng nhập Google'));
+    document.head.appendChild(sc);
+  });
+}
+async function webToken(interactive){
+  const cid = localStorage.getItem(GCLIENT);
+  if (!/^https?:$/.test(location.protocol)) throw new SyncError('NO_ORIGIN', 'Trên máy tính, cần mở ứng dụng qua http://localhost hoặc một trang https để đăng nhập Google (xem hướng dẫn trong Cài đặt).');
+  if (!cid) throw new SyncError('NO_CLIENT', 'Chưa nhập Google Client ID (Cài đặt → Đồng bộ Google Drive).');
+  if (!interactive) throw new SyncError('NEED_CONSENT', 'Phiên Google đã hết hạn — bấm để đăng nhập lại');
+  await loadGIS();
+  return new Promise((res, rej) => {
+    const tc = google.accounts.oauth2.initTokenClient({
+      client_id:cid, scope:DRIVE_SCOPE,
+      callback: r => r.error ? rej(new SyncError('AUTH', 'Google từ chối: ' + r.error)) : res(r.access_token),
+      error_callback: e => rej(new SyncError(e.type === 'popup_closed' ? 'CANCELED' : 'AUTH', e.type === 'popup_failed_to_open' ? 'Trình duyệt chặn cửa sổ đăng nhập Google' : 'Đã huỷ đăng nhập Google')),
+    });
+    tc.requestAccessToken({prompt:''});
+  });
+}
+async function getToken(interactive){
+  if (Sync.token && Date.now() < Sync.exp) return Sync.token;
+  let tok;
+  if (NATIVE) {
+    try { tok = (await nat('authorize', {interactive})).accessToken; }
+    catch (e) { throw new SyncError(e.code || 'AUTH', e.message || 'Đăng nhập Google thất bại'); }
+  } else tok = await webToken(interactive);
+  Sync.token = tok; Sync.exp = Date.now() + 45 * 60000;
+  return tok;
+}
+async function gapi(path, o = {}, retry = true){
+  let r;
+  try {
+    r = await fetch((o.upload ? 'https://www.googleapis.com/upload/drive/v3/' : 'https://www.googleapis.com/drive/v3/') + path,
+      {method:o.method || 'GET', body:o.body, headers:Object.assign({Authorization:'Bearer ' + Sync.token}, o.headers || {})});
+  } catch { throw new SyncError('NET', 'Không có kết nối mạng'); }
+  if (r.status === 401 && retry) {
+    const old = Sync.token; Sync.token = null;
+    if (NATIVE) await nat('clearToken', {token:old}).catch(() => {});
+    await getToken(false);
+    return gapi(path, o, false);
+  }
+  if (!r.ok) {
+    let m = ''; try { m = (await r.json()).error.message; } catch {}
+    if (r.status === 403 && /has not been used|is disabled/i.test(m)) m = 'Google Drive API chưa được bật trong Google Cloud Console';
+    throw new SyncError('HTTP_' + r.status, `Google Drive báo lỗi ${r.status}${m ? ': ' + m : ''}`);
+  }
+  return o.raw ? r.text() : r.json();
+}
+async function driveFind(){
+  const q = encodeURIComponent(`name='${SYNC_NAME}' and trashed=false`);
+  return (await gapi(`files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=5`)).files[0] || null;
+}
+async function driveDownload(id){
+  try { return JSON.parse(await gapi(`files/${id}?alt=media`, {raw:true})); }
+  catch (e) { if (e instanceof SyncError) throw e; throw new SyncError('BAD_REMOTE', 'File trên Google Drive bị hỏng'); }
+}
+async function driveUpload(blobObj, id){
+  const body = JSON.stringify(blobObj);
+  if (id) return gapi(`files/${id}?uploadType=media&fields=id`, {method:'PATCH', upload:true, body, headers:{'Content-Type':'application/json'}});
+  const b = 'ketmk' + uid();
+  const meta = JSON.stringify({name:SYNC_NAME, parents:['appDataFolder'], mimeType:'application/json'});
+  const multi = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+  return gapi('files?uploadType=multipart&fields=id', {method:'POST', upload:true, body:multi, headers:{'Content-Type':`multipart/related; boundary=${b}`}});
+}
+async function driveEmail(){ try { return (await gapi('about?fields=user(emailAddress)')).user.emailAddress || ''; } catch { return ''; } }
+
+function mergeVaults(local, remote){
+  const deleted = Object.assign({}, remote.deleted || {});
+  for (const [k, v] of Object.entries(local.deleted || {})) deleted[k] = Math.max(v, deleted[k] || 0);
+  const cutoff = Date.now() - 400 * 864e5;
+  for (const k of Object.keys(deleted)) if (deleted[k] < cutoff) delete deleted[k];
+  const map = new Map();
+  for (const e of [...(remote.entries || []), ...local.entries]) {
+    if (!e || !e.id) continue;
+    const c = map.get(e.id);
+    if (!c || (e.updated || 0) >= (c.updated || 0)) map.set(e.id, e);
+  }
+  const entries = [...map.values()].filter(e => !(deleted[e.id] >= (e.updated || 0)));
+  return Object.assign({}, local, {entries, deleted});
+}
+const canon = v => JSON.stringify([
+  (v.entries || []).map(e => JSON.stringify(e, Object.keys(e).sort())).sort(),
+  Object.keys(v.deleted || {}).sort(),
+]);
+
+async function syncNow(interactive){
+  if (!S.vault || !S.vault.settings.sync.on) return;
+  if (Sync.busy) { Sync.again = true; return; }
+  Sync.busy = true; setSync('busy');
+  const alive = () => { if (!S.vault) throw new SyncError('LOCKED', 'Két đã khoá'); };
+  try {
+    await getToken(interactive); alive();
+    const meta = await driveFind(); alive();
+    if (!meta) {
+      await driveUpload(stored());
+    } else {
+      const rb = await driveDownload(meta.id); alive();
+      if (!validBlob(rb)) throw new SyncError('BAD_REMOTE', 'File trên Google Drive không hợp lệ');
+      let remote, keyChanged = false, forceUpload = false;
+      const decryptWith = async key => JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(rb.iv)}, key, fromB64(rb.data))));
+      const pushKey = !!S.vault.settings.sync.pushKey;   // máy này vừa đổi mật khẩu chính → bản mới phải ghi đè khoá cũ trên Google
+      const old = S.oldKeys.find(k => k.salt === rb.salt && k.iter === rb.iter);
+      if (rb.salt === toB64(S.salt) && rb.iter === S.iter) {
+        try { remote = await decryptWith(S.key); }
+        catch { throw new SyncError('DECRYPT', 'Không giải mã được bản trên Google Drive'); }
+      } else if (old) {
+        try { remote = await decryptWith(old.key); } catch { throw new SyncError('DECRYPT', 'Không giải mã được bản trên Google Drive'); }
+        forceUpload = true;
+      } else {
+        if (!interactive) throw new SyncError('NEED_PASSWORD', pushKey ? 'Cần mật khẩu chính cũ để cập nhật bản trên Google — bấm để nhập' : 'Bản trên Google dùng mật khẩu chính khác — bấm để nhập');
+        const pw = await ask(pushKey
+          ? {title:'Nhập mật khẩu chính CŨ', msg:'Anh/chị vừa đổi mật khẩu chính trên máy này, nhưng bản trên Google Drive vẫn dùng mật khẩu cũ. Nhập mật khẩu chính cũ để gộp dữ liệu, sau đó bản trên Google sẽ chuyển sang mật khẩu mới.', ok:'Gộp dữ liệu', input:true, placeholder:'Mật khẩu chính cũ'}
+          : {title:'Mật khẩu chính trên Google Drive', msg:'Bản két trên Google Drive đang dùng một mật khẩu chính khác (có thể đã được tạo hoặc đổi trên máy khác). Nhập mật khẩu chính đó để gộp dữ liệu. Sau khi gộp, máy này cũng dùng mật khẩu chính đó.', ok:'Gộp dữ liệu', input:true, placeholder:'Mật khẩu chính của bản trên Google'});
+        alive();
+        if (pw == null) throw new SyncError('NEED_PASSWORD', 'Chưa nhập mật khẩu chính của bản trên Google');
+        let r; try { r = await unseal(rb, pw); } catch { throw new SyncError('NEED_PASSWORD', 'Sai mật khẩu chính của bản trên Google'); }
+        alive();
+        remote = r.vault;
+        if (pushKey) forceUpload = true;
+        else { S.key = r.key; S.salt = r.salt; S.iter = r.iter; keyChanged = true; }
+      }
+      const before = canon(S.vault), merged = mergeVaults(S.vault, remote), m = canon(merged);
+      S.vault = merged;
+      if (keyChanged || m !== before) await save({sync:false});
+      if (m !== canon(remote) || forceUpload) { await driveUpload(stored(), meta.id); alive(); }
+      if (m !== before) { render(); toast('Đã cập nhật dữ liệu từ Google Drive', 'cloud'); }
+      if (keyChanged) { toast('Máy này giờ dùng mật khẩu chính của bản trên Google', 'key'); if (Bio.enrolled) await bioEnable('Xác nhận vân tay để dùng với mật khẩu chính mới'); }
+    }
+    const cfg = S.vault.settings.sync;
+    if (cfg.pushKey) { delete cfg.pushKey; S.oldKeys = []; await save({sync:false}); }
+    if (!cfg.email) { cfg.email = await driveEmail(); alive(); if (cfg.email) await save({sync:false}); }
+    Sync.last = Date.now(); setSync('ok');
+  } catch (e) {
+    if (e.code === 'LOCKED') return;
+    if (/^HTTP_401/.test(e.code)) Sync.token = null;
+    setSync('err', e.code === 'CANCELED' ? 'Đã huỷ đăng nhập — bấm để thử lại' : e.message || 'Lỗi đồng bộ');
+    if (interactive && e.code !== 'CANCELED') toast(e.message || 'Lỗi đồng bộ', 'alert');
+  } finally {
+    Sync.busy = false;
+    if (Sync.again && S.vault) { Sync.again = false; setTimeout(() => syncNow(false), 300); }
+  }
+}
+function setSync(state, msg = ''){ Sync.state = state; Sync.msg = msg; renderSyncUI(); }
+function renderSyncUI(){
+  if (!S.vault) return;
+  const cfg = S.vault.settings.sync, on = !!cfg.on, st = on ? Sync.state : 'off';
+  const sub = !on ? 'Chưa bật — bấm để kết nối'
+    : st === 'busy' ? 'Đang đồng bộ…'
+    : st === 'err' ? Sync.msg
+    : Sync.last ? 'Đã đồng bộ lúc ' + timeStr(Sync.last) : 'Đã kết nối';
+  $('#sync-dot').className = 'sd ' + ({ok:'ok', err:'err', busy:'busy'}[st] || '');
+  $('#sync-t').textContent = on && cfg.email ? cfg.email : 'Google Drive';
+  $('#sync-s').textContent = sub;
+  $('#sync-dot2').style.background = {ok:'var(--ok)', err:'var(--danger)', busy:'var(--accent)'}[st] || 'var(--muted)';
+  $('#sync-t2').textContent = on ? 'Đã kết nối' + (cfg.email ? ': ' + cfg.email : '') : 'Chưa kết nối';
+  $('#sync-s2').textContent = on ? sub : 'Bật để tự động đồng bộ giữa điện thoại và máy tính, và có bản sao an toàn trên Google.';
+  $('#sync-connect').hidden = on; $('#sync-now').hidden = !on; $('#sync-off').hidden = !on;
+}
+async function renderSyncSetup(){
+  const steps = (last) => `<ol class="hint" style="font-size:12.5px;padding-left:18px;margin:0 0 10px">
+    <li>Vào <b>console.cloud.google.com</b> → tạo dự án mới (VD: “Ket Mat Khau”).</li>
+    <li><b>APIs & Services → Library</b> → tìm <b>Google Drive API</b> → <b>Enable</b>.</li>
+    <li><b>OAuth consent screen</b> (Google Auth Platform) → chọn <b>External</b>, điền tên ứng dụng và email. Ở mục <b>Audience</b> bấm <b>Publish app</b> (chỉ dùng quyền drive.appdata nên không cần Google duyệt; nếu để chế độ Testing thì phải thêm email của mình vào Test users và cứ 7 ngày phải đăng nhập lại).</li>
+    ${last}</ol>`;
+  const kv = (k, v) => `<div class="kv"><span>${k}</span><code>${esc(v)}</code><button type="button" class="icon-btn" data-copyv="${esc(v)}" title="Sao chép">${ic('copy', 16)}</button></div>`;
+  const body = $('#sync-setup-body');
+  if (NATIVE) {
+    let info = {}; try { info = await nat('appInfo'); } catch {}
+    body.innerHTML = steps('<li><b>Credentials → Create credentials → OAuth client ID</b> → loại <b>Android</b> → điền 2 thông tin dưới đây → <b>Create</b>. Xong, quay lại bấm “Kết nối Google”.</li>')
+      + kv('Package name', info.packageName || 'vn.ketmatkhau.app') + kv('SHA-1', info.sha1 || '—');
+  } else {
+    body.innerHTML = steps(`<li><b>Credentials → Create credentials → OAuth client ID</b> → loại <b>Web application</b> → ở <b>Authorized JavaScript origins</b> thêm địa chỉ bên dưới → <b>Create</b> → dán Client ID vào ô bên dưới.</li>`)
+      + (/^https?:$/.test(location.protocol) ? kv('Origin', location.origin) : `<div class="alert warn" style="margin-bottom:10px">${ic('alert', 16)}<div><b>Đang mở bằng file://</b><span>Google không cho đăng nhập từ file mở trực tiếp. Hãy chạy <code>npx serve www</code> (hoặc <code>python -m http.server</code>) rồi mở http://localhost:…, hoặc đưa file lên GitHub Pages.</span></div></div>`)
+      + `<div class="field" style="margin:0"><label for="gclient">Google OAuth Client ID (Web)</label><input type="text" id="gclient" spellcheck="false" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${esc(localStorage.getItem(GCLIENT) || '')}"></div>`;
+    $('#gclient').onchange = e => { const v = e.target.value.trim(); v ? localStorage.setItem(GCLIENT, v) : localStorage.removeItem(GCLIENT); Sync.token = null; toast('Đã lưu Client ID'); };
+  }
+}
+$('#sync-setup-body').addEventListener('click', e => { const b = e.target.closest('[data-copyv]'); if (b) copyText(b.dataset.copyv, 'thông tin'); });
+
+async function connectGoogle(){
+  try { await getToken(true); }
+  catch (e) {
+    if (e.code !== 'CANCELED') toast(e.message, 'alert');
+    if (/NO_CLIENT|NO_ORIGIN|API_10/.test(e.code) && !$('#dlg-settings').open) openSettings(true);
+    if (/NO_CLIENT|NO_ORIGIN|API_10/.test(e.code)) $('#sync-setup').open = true;
+    return;
+  }
+  S.vault.settings.sync = {on:true, email:''};
+  await save({sync:false}); renderSyncUI();
+  await syncNow(true);
+  if (Sync.state === 'ok') toast('Đã bật đồng bộ Google Drive', 'cloud');
+}
+async function disconnectGoogle(){
+  if (!(await ask({title:'Ngắt kết nối Google Drive?', msg:'Máy này sẽ ngừng đồng bộ. Bản đã mã hoá trên Google Drive vẫn được giữ lại (có thể xoá trong Google Drive → Cài đặt → Quản lý ứng dụng).', ok:'Ngắt kết nối'}))) return;
+  const t = Sync.token; Sync.token = null; clearTimeout(Sync.timer);
+  S.vault.settings.sync = {on:false}; await save({sync:false});
+  if (t) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t), {method:'POST'}).catch(() => {});
+  if (t && NATIVE) nat('clearToken', {token:t}).catch(() => {});
+  setSync('off'); toast('Đã ngắt kết nối Google Drive');
+}
+async function restoreFromGoogle(){
+  const btn = $('#restore-google');
+  if (!NATIVE && /^https?:$/.test(location.protocol) && !localStorage.getItem(GCLIENT)) {
+    const cid = await ask({title:'Google Client ID', msg:'Trên máy tính, nhập Google OAuth Client ID (loại Web application) để đăng nhập Google. Hướng dẫn tạo có trong Cài đặt sau khi mở két.', ok:'Tiếp tục', input:true, type:'text', placeholder:'xxxx.apps.googleusercontent.com'});
+    if (!cid) return; localStorage.setItem(GCLIENT, cid.trim());
+  }
+  btn.disabled = true;
+  try {
+    await getToken(true);
+    const meta = await driveFind();
+    if (!meta) return toast('Không tìm thấy két nào trên Google Drive của tài khoản này', 'alert');
+    const blob = await driveDownload(meta.id);
+    if (!validBlob(blob)) throw new SyncError('BAD_REMOTE', 'File trên Google Drive không hợp lệ');
+    const pw = await ask({title:'Khôi phục từ Google Drive', msg:'Nhập mật khẩu chính của két đang lưu trên Google Drive.', ok:'Mở két', input:true, placeholder:'Mật khẩu chính'});
+    if (pw == null) return;
+    let r; try { r = await unseal(blob, pw); } catch { return toast('Sai mật khẩu chính', 'alert'); }
+    Object.assign(S, {key:r.key, salt:r.salt, iter:r.iter, vault:r.vault});
+    normalizeVault();
+    S.vault.settings.sync = {on:true, email:await driveEmail()};
+    await save({sync:false});
+    Sync.last = Date.now(); Sync.state = 'ok';
+    enterApp();
+    toast(`Đã khôi phục ${S.vault.entries.length} mục từ Google Drive`, 'cloud');
+    bioOffer();
+  } catch (e) {
+    if (e.code !== 'CANCELED') toast(e.message || 'Không khôi phục được', 'alert');
+  } finally { btn.disabled = false; }
+}
+
+$('#restore-google').innerHTML = ic('cloud', 16) + ' Khôi phục từ Google Drive';
+$('#restore-google').onclick = restoreFromGoogle;
+$('#sync-connect').innerHTML = ic('cloud', 16) + ' Kết nối Google';
+$('#sync-now').innerHTML = ic('refresh', 16) + ' Đồng bộ ngay';
+$('#sync-connect').onclick = connectGoogle;
+$('#sync-now').onclick = () => syncNow(true);
+$('#sync-off').onclick = disconnectGoogle;
+$('#sync-box').onclick = () => {
+  document.body.classList.remove('nav-open');
+  if (!S.vault.settings.sync.on) return NATIVE ? connectGoogle() : openSettings(true);
+  syncNow(true);
+};
+
+/* ---------------- Android: nút Back ---------------- */
+function onBack(){
+  const open = [...document.querySelectorAll('dialog[open]')].pop();
+  if (open) return open.close();
+  if (document.body.classList.contains('nav-open')) return document.body.classList.remove('nav-open');
+  if (S.vault && document.body.classList.contains('show-detail')) { S.sel = null; S.reveal = false; document.body.classList.remove('show-detail'); return render(); }
+  if (S.vault && (S.filter !== 'all' || S.query)) { S.query = ''; $('#q').value = ''; return setFilter('all'); }
+  window.Capacitor.nativePromise('App', 'minimizeApp', {}).catch(() => {});
+}
+if (NATIVE) window.Capacitor.nativeCallback('App', 'addListener', {eventName:'backButton'}, onBack);
+
+/* =========================================================
+   MỞ KHOÁ BẰNG VÂN TAY (Android)
+   Khoá AES của két được mã hoá bằng khoá trong Android Keystore,
+   chỉ giải mã được sau khi xác thực vân tay. Mật khẩu chính không được lưu.
+   ========================================================= */
+const Bio = {available:false, enrolled:false, reason:'', busy:false, lastCancel:0, reEnable:false};
+const BIO_ASKED = 'ketmk.bio.asked';
+async function bioRefresh(){
+  if (!NATIVE) return;
+  try { Object.assign(Bio, await nat('bioStatus')); } catch { Bio.available = false; }
+}
+async function bioSecret(){
+  return JSON.stringify({k:toB64(await crypto.subtle.exportKey('raw', S.key)), s:toB64(S.salt), i:S.iter});
+}
+function updateBioBtn(){
+  $('#bio-btn').hidden = !(NATIVE && stored() && Bio.enrolled && Bio.available);
+}
+async function bioEnable(subtitle){
+  const was = Bio.enrolled;
+  try {
+    await nat('bioEnable', {secret:await bioSecret(), subtitle:subtitle || 'Xác nhận vân tay để bật mở khoá nhanh'});
+    Bio.enrolled = true;
+    toast(was ? 'Đã cập nhật mở khoá bằng vân tay' : 'Đã bật mở khoá bằng vân tay', 'finger');
+  } catch (e) {
+    Bio.enrolled = false;
+    if (e.code !== 'CANCELED') toast(e.message || 'Không bật được vân tay', 'alert');
+    else if (was) toast('Mở khoá bằng vân tay đã tắt — có thể bật lại trong Cài đặt', 'finger');
+  }
+  renderBioUI();
+}
+async function bioDisable(){
+  if (!NATIVE) return;
+  await nat('bioDisable').catch(() => {});
+  Bio.enrolled = false; renderBioUI(); updateBioBtn();
+}
+async function bioOffer(){
+  if (!NATIVE) return;
+  await bioRefresh();
+  if (!Bio.available || Bio.enrolled || !S.vault) return;
+  if (Bio.reEnable) { Bio.reEnable = false; return bioEnable('Xác nhận vân tay để bật lại mở khoá nhanh'); }
+  if (localStorage.getItem(BIO_ASKED)) return;
+  localStorage.setItem(BIO_ASKED, '1');
+  if (await ask({title:'Mở khoá bằng vân tay?', msg:'Lần sau chỉ cần chạm vân tay thay vì gõ mật khẩu chính. Khoá của két được giữ trong phần cứng bảo mật của điện thoại; mật khẩu chính không được lưu lại. Có thể tắt bất cứ lúc nào trong Cài đặt.', ok:'Bật vân tay'})) await bioEnable();
+}
+async function bioUnlock(){
+  if (Bio.busy || S.vault) return;
+  Bio.busy = true; $('#lock-err').textContent = '';
+  try {
+    const sec = JSON.parse((await nat('bioUnlock')).secret), blob = stored();
+    if (!blob) throw new Error('Chưa có két trên máy này');
+    if (sec.s !== blob.salt || sec.i !== blob.iter) {
+      await bioDisable(); Bio.reEnable = true;
+      $('#lock-err').textContent = 'Mật khẩu chính đã được đổi. Hãy nhập mật khẩu chính mới một lần, vân tay sẽ được bật lại.';
+      $('#mp1').focus();
+      return;
+    }
+    const key = await crypto.subtle.importKey('raw', fromB64(sec.k), {name:'AES-GCM'}, true, ['encrypt','decrypt']);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(blob.iv)}, key, fromB64(blob.data));
+    Object.assign(S, {key, salt:fromB64(blob.salt), iter:blob.iter, vault:JSON.parse(dec.decode(pt))});
+    normalizeVault(); S.fails = 0;
+    enterApp();
+  } catch (e) {
+    if (e.code === 'CANCELED') { Bio.lastCancel = Date.now(); $('#mp1').focus(); }
+    else {
+      if (e.code === 'INVALIDATED' || e.code === 'NOT_ENROLLED') { Bio.enrolled = false; Bio.reEnable = e.code === 'INVALIDATED'; updateBioBtn(); }
+      $('#lock-err').textContent = e.message || 'Không mở khoá được bằng vân tay';
+    }
+  } finally { Bio.busy = false; }
+}
+function renderBioUI(){
+  const sect = $('#bio-sect'); sect.hidden = !NATIVE;
+  if (!NATIVE) return;
+  const hint = $('#bio-hint'), btn = $('#bio-toggle');
+  btn.hidden = !Bio.available;
+  if (!Bio.available) {
+    hint.textContent = Bio.reason === 'NONE_ENROLLED' ? 'Điện thoại chưa cài vân tay. Vào Cài đặt của điện thoại → Bảo mật để thêm vân tay, rồi quay lại đây.'
+      : 'Điện thoại này không có cảm biến sinh trắc học đủ mạnh để bảo vệ két.';
+    return;
+  }
+  hint.textContent = Bio.enrolled ? 'Đang bật — chạm vân tay để mở két. Nếu thêm vân tay mới vào máy, tính năng sẽ tự tắt để an toàn.'
+    : 'Chạm vân tay thay vì gõ mật khẩu chính. Mật khẩu chính không được lưu lại.';
+  btn.innerHTML = ic('finger', 16) + (Bio.enrolled ? ' Tắt mở khoá bằng vân tay' : ' Bật mở khoá bằng vân tay');
+}
+$('#bio-btn').innerHTML = ic('finger', 18) + ' Mở khoá bằng vân tay';
+$('#bio-btn').onclick = bioUnlock;
+$('#bio-toggle').onclick = async () => {
+  if (!Bio.enrolled) return bioEnable();
+  if (await ask({title:'Tắt mở khoá bằng vân tay?', msg:'Lần sau sẽ phải nhập mật khẩu chính để mở két.', ok:'Tắt'})) { await bioDisable(); toast('Đã tắt mở khoá bằng vân tay', 'finger'); }
+};
+
+/* ---------------- theme ---------------- */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t; localStorage.setItem(THEME, t);
+  $('#btn-theme').innerHTML = ic(t === 'dark' ? 'sun' : 'moon');
+}
+applyTheme(localStorage.getItem(THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+/* ---------------- wiring ---------------- */
+$('#brand-logo').innerHTML = ic('lock', 18);
+$('#btn-new').innerHTML = ic('plus', 16) + ' Thêm mục mới';
+$('#btn-gen').innerHTML = ic('dice'); $('#btn-settings').innerHTML = ic('sliders'); $('#btn-lock').innerHTML = ic('lock'); $('#btn-menu').innerHTML = ic('menu');
+$('#search-ic').outerHTML = ic('search', 16);
+$('#btn-new').onclick = () => openEntry(null);
+$('#fab-new').innerHTML = ic('plus', 26); $('#fab-new').onclick = () => openEntry(null);
+$('#btn-gen').onclick = () => openGen();
+$('#btn-settings').onclick = () => openSettings();
+$('#btn-lock').onclick = () => { lock(); toast('Đã khoá két', 'lock'); };
+$('#btn-theme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('#btn-menu').onclick = () => document.body.classList.toggle('nav-open');
+document.querySelectorAll('[data-close]').forEach(b => { if (!b.textContent.trim()) b.innerHTML = ic('x'); });
+document.body.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.sidebar, #btn-menu')) document.body.classList.remove('nav-open'); });
+
+document.addEventListener('keydown', e => {
+  if (!S.vault || document.querySelector('dialog[open]')) return;
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+  else if (e.key === 'Escape' && document.activeElement === $('#q')) { $('#q').value = ''; S.query = ''; renderList(analyze()); $('#q').blur(); }
+  else if (!typing && e.key.toLowerCase() === 'n') { e.preventDefault(); openEntry(null); }
+  else if (!typing && e.key.toLowerCase() === 'e' && S.sel) { e.preventDefault(); openEntry(S.vault.entries.find(x => x.id === S.sel)); }
+  else if (!typing && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    const es = visibleEntries(analyze()); if (!es.length) return; e.preventDefault();
+    let i = es.findIndex(x => x.id === S.sel); i = e.key === 'ArrowDown' ? Math.min(es.length - 1, i + 1) : Math.max(0, i - 1);
+    S.sel = es[i].id; S.reveal = false; render(); document.querySelector('.item.sel')?.scrollIntoView({block:'nearest'});
+  }
+});
+
+/* auto-lock on inactivity */
+['mousemove','keydown','mousedown','touchstart','scroll','wheel'].forEach(ev => addEventListener(ev, () => S.lastAct = Date.now(), {passive:true, capture:true}));
+function checkAutoLock(){
+  if (!S.vault) return;
+  const m = S.vault.settings.autoLock;
+  if (m && Date.now() - S.lastAct > m * 60000) { lock(); toast('Đã tự khoá do không hoạt động', 'lock'); }
+}
+setInterval(checkAutoLock, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  checkAutoLock();
+  if (NATIVE && !S.vault && !$('#lock').hidden && Bio.enrolled && Bio.available && Date.now() - Bio.lastCancel > 3000 && !document.querySelector('dialog[open]')) bioUnlock();
+  if (S.vault?.settings.sync.on && Date.now() - Sync.last > 20000) syncNow(false);
+});
+/* sync across tabs: if another tab changes the vault, lock this one to avoid overwriting */
+addEventListener('storage', e => { if (e.key === STORE && S.vault) { lock(); toast('Két đã thay đổi ở tab khác — vui lòng mở khoá lại', 'lock'); } });
+
+/* Tải sẵn thư viện đăng nhập Google trên web để cửa sổ đăng nhập không bị trình duyệt chặn */
+if (!NATIVE && /^https?:$/.test(location.protocol) && localStorage.getItem(GCLIENT)) loadGIS().catch(() => {});
+
+if (!window.crypto?.subtle) {
+  document.body.innerHTML = '<div class="lock"><div class="lock-card center"><h1>Trình duyệt không hỗ trợ</h1><p class="sub">Cần trình duyệt hiện đại (Chrome, Edge, Firefox, Safari) và mở file trực tiếp hoặc qua https.</p></div></div>';
+} else showLock(true);
+</script>
+</body>
+</html>
